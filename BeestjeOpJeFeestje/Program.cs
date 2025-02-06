@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+
 namespace BeestjeOpJeFeestje
 {
     public class Program
@@ -5,6 +7,10 @@ namespace BeestjeOpJeFeestje
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+
+            // Laad ConnectionString uit appsettings.json
+            builder.Services.AddDbContext<BeestjeOpJeFeestjeContext>(options =>
+                options.UseSqlServer(builder.Configuration.GetConnectionString("MyConnection")));
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();

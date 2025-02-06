@@ -3,7 +3,9 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.11.35222.181
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BeestjeOpJeFeestje", "BeestjeOpJeFeestje\BeestjeOpJeFeestje.csproj", "{C5088FB9-2C8B-490D-B2BE-C57387CC22D6}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BeestjeOpJeFeestje", "BeestjeOpJeFeestje\BeestjeOpJeFeestje.csproj", "{C5088FB9-2C8B-490D-B2BE-C57387CC22D6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Database Layer", "Database Layer\Database Layer.csproj", "{58E9389A-1320-476D-8686-5B1BE656C8E5}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,6 +17,10 @@ Global
 		{C5088FB9-2C8B-490D-B2BE-C57387CC22D6}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C5088FB9-2C8B-490D-B2BE-C57387CC22D6}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C5088FB9-2C8B-490D-B2BE-C57387CC22D6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{58E9389A-1320-476D-8686-5B1BE656C8E5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{58E9389A-1320-476D-8686-5B1BE656C8E5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{58E9389A-1320-476D-8686-5B1BE656C8E5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{58E9389A-1320-476D-8686-5B1BE656C8E5}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
