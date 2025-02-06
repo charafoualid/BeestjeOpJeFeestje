@@ -1,5 +1,40 @@
-@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+@model IEnumerable<BeestjeOpJeFeestje.Models.BeestjesViewModel>
+
 @{
+    ViewData["Title"] = "Beestjes Beheren";
 }
+
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Beestjes Beheren</h2>
+        <a href="@Url.Action("Create", "Beestjes")" class="btn btn-success">
+            <i class="bi bi-plus-lg"></i> Beestje Toevoegen
+        </a>
+    </div>
+
+    <div class="row">
+        @foreach (var beestje in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm">
+                    <img src="@beestje.Afbeelding" class="card-img-top" alt="@beestje.Naam" style="height: 200px; object-fit: cover;">
+                    <div class="card-body">
+                        <h5 class="card-title">@beestje.Naam</h5>
+                        <p class="card-text">
+                            <strong>Type:</strong> @beestje.Type <br>
+                            <strong>Prijs:</strong> € @beestje.Prijs.ToString("0.00")
+                        </p>
+                        <div class="d-flex justify-content-between">
+                            <a href="@Url.Action("Edit", "Beestjes", new { id = beestje.Id })" class="btn btn-warning btn-sm">
+                                <i class="bi bi-pencil"></i> Bewerken
+                            </a>
+                            <a href="@Url.Action("Delete", "Beestjes", new { id = beestje.Id })" class="btn btn-danger btn-sm">
+                                <i class="bi bi-trash"></i> Verwijderen
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
