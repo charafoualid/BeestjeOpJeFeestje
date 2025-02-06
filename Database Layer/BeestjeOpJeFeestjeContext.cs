@@ -8,7 +8,7 @@ namespace Database_Layer
     {
         public BeestjeOpJeFeestjeContext()
         {
-
+            
         }
 
         public BeestjeOpJeFeestjeContext(DbContextOptions<BeestjeOpJeFeestjeContext> options) : base(options)
@@ -17,6 +17,8 @@ namespace Database_Layer
         }
 
         public DbSet<Beestje> Beestjes { get; set; }
+
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

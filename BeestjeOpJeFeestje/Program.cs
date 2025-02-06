@@ -11,6 +11,7 @@ namespace BeestjeOpJeFeestje
             var builder = WebApplication.CreateBuilder(args);
 
             // Laad ConnectionString uit appsettings.json
+            builder.Configuration.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
             builder.Services.AddDbContext<BeestjeOpJeFeestjeContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("MyConnection")));
 

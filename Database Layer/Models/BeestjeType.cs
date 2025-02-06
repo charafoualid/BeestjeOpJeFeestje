@@ -8,10 +8,10 @@ namespace Database_Layer.Models
 {
     public enum BeestjeType
     {
-        Jungle,
-        Boerderij,
-        Sneeuw,
-        Woestijn,
-        VIP
+        Jungle = 0,
+        Boerderij = 1,
+        Sneeuw = 2,
+        Woestijn = 3,
+        VIP = 4
     }
 }
