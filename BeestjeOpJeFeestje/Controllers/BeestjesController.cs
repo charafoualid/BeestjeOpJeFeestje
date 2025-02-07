@@ -119,5 +119,77 @@ namespace BeestjeOpJeFeestje.Controllers
             return View(model);
         }
 
+        // GET: Update
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var beestje = await _context.Beestjes.FindAsync(id);
+            if (beestje == null)
+            {
+                return NotFound();
+            }
+
+            var model = new BeestjesViewModel
+            {
+                Id = beestje.Id,
+                Naam = beestje.Naam,
+                Type = beestje.Type,
+                Prijs = beestje.Prijs,
+                Afbeelding = beestje.Afbeelding
+            };
+
+            ViewBag.BeestjesTypes = Enum.GetValues(typeof(BeestjeType))
+                .Cast<BeestjeType>()
+                .Select(e => new SelectListItem
+                {
+                    Value = e.ToString(),
+                    Text = e.ToString()
+                }).ToList();
+
+            return View(model);
+        }
+
+        //POST: Update
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, BeestjesViewModel model)
+        {
+            if (id != model.Id)
+            {
+                return BadRequest();
+            }
+
+            if (!ModelState.IsValid)
+            {
+                ViewBag.BeestjesTypes = Enum.GetValues(typeof(BeestjeType))
+                    .Cast<BeestjeType>()
+                    .Select(e => new SelectListItem
+                    {
+                        Value = e.ToString(),
+                        Text = e.ToString()
+                    }).ToList();
+
+                return View(model);
+            }
+
+            var beestje = await _context.Beestjes.FindAsync(id);
+            if (beestje == null)
+            {
+                return NotFound();
+            }
+
+            beestje.Naam = model.Naam;
+            beestje.Type = model.Type;
+            beestje.Prijs = model.Prijs;
+            //beestje.Afbeelding = model.Afbeelding; 
+
+            _context.Update(beestje);
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction(nameof(Index));
+        }
+
+
+
     }
 }
