@@ -1,0 +1,42 @@
+@model BeestjeOpJeFeestje.Models.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Registreren";
+}
+
+<h2 class="mt-5">Registreren</h2>
+
+<form asp-action="Register" method="post">
+    <div class="form-group mb-3">
+        <label asp-for="Name">Naam</label>
+        <input asp-for="Name" class="form-control" placeholder="Volledige naam" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="Email">E-mail</label>
+        <input asp-for="Email" class="form-control" placeholder="example@example.nl" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="PhoneNumber">Telefoonnr</label>
+        <input asp-for="PhoneNumber" class="form-control" placeholder="0612345678" />
+        <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="Address">Adres</label>
+        <input asp-for="Address" class="form-control" placeholder="Straatnaam 1, 1234 AB, Plaatsnaam" />
+        <span asp-validation-for="Address" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Opslaan</button>
+    <a href="@Url.Action("Index")" class="btn btn-secondary">Annuleren</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Database_Layer;
+using Microsoft.AspNetCore.Identity;
 
 
 namespace BeestjeOpJeFeestje
@@ -14,6 +15,14 @@ namespace BeestjeOpJeFeestje
             builder.Configuration.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
             builder.Services.AddDbContext<BeestjeOpJeFeestjeContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("MyConnection")));
+
+            // Identity Services toevoegen
+            builder.Services.AddIdentity<IdentityUser, IdentityRole>(
+                options => {
+                    options.SignIn.RequireConfirmedAccount = false;
+                    //Other options go here
+                    }
+                ).AddEntityFrameworkStores<BeestjeOpJeFeestjeContext>();
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
@@ -33,6 +42,7 @@ namespace BeestjeOpJeFeestje
 
             app.UseRouting();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapControllerRoute(

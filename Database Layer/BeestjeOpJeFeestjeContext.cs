@@ -20,10 +20,9 @@ namespace Database_Layer
 
         public DbSet<Beestje> Beestjes { get; set; }
 
-
-
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            base.OnModelCreating(modelBuilder);
             BeestjeSeedData.Seed(modelBuilder);
         }
     }
