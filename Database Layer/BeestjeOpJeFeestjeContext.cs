@@ -1,11 +1,12 @@
 using Database_Layer.Models;
 using Database_Layer.Seeding;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using System;
 
 namespace Database_Layer
 {
-    public class BeestjeOpJeFeestjeContext : DbContext
+    public class BeestjeOpJeFeestjeContext : IdentityDbContext<IdentityUser, IdentityRole, string>
     {
         public BeestjeOpJeFeestjeContext()
         {
