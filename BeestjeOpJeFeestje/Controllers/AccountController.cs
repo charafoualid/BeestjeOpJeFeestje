@@ -57,10 +57,6 @@ namespace BeestjeOpJeFeestje.Controllers
                 ViewBag.GeneratedPassword = generatedPassword;
                 return View("RegisterSuccess", model);
 
-                foreach (var error in result.Errors)
-                {
-                    ModelState.AddModelError("", error.Description);
-                }
             }
             return View(model);
         }
