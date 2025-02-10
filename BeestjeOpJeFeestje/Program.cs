@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Database_Layer;
 using Microsoft.AspNetCore.Identity;
+using Database_Layer.Models;
 
 
 namespace BeestjeOpJeFeestje
@@ -17,12 +18,23 @@ namespace BeestjeOpJeFeestje
                 options.UseSqlServer(builder.Configuration.GetConnectionString("MyConnection")));
 
             // Identity Services toevoegen
-            builder.Services.AddIdentity<IdentityUser, IdentityRole>(
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>(
                 options => {
                     options.SignIn.RequireConfirmedAccount = false;
                     //Other options go here
                     }
                 ).AddEntityFrameworkStores<BeestjeOpJeFeestjeContext>();
+
+            // Versoepeling van wachtwoordseisen
+            builder.Services.Configure<IdentityOptions>(options =>
+            {
+                options.Password.RequiredLength = 6;
+                options.Password.RequireDigit = false;
+                options.Password.RequireUppercase = false;
+                options.Password.RequireLowercase = false;
+                options.Password.RequireNonAlphanumeric = false;
+            });
+
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();

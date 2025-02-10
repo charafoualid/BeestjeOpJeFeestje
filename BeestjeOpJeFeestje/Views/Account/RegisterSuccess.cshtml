@@ -1,0 +1,15 @@
+@model BeestjeOpJeFeestje.Models.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Registratie Geslaagd";
+}
+
+<h2 class="mt-5 text-success">Registratie Geslaagd!</h2>
+
+<p>Gefeliciteerd, @Model.Name! Je registratie is succesvol voltooid.</p>
+
+<p><strong>Je gegenereerde wachtwoord:</strong> <code>@ViewBag.GeneratedPassword</code></p>
+
+<p>Bewaar dit wachtwoord goed. Je kunt het niet meer wijzigen.</p>
+
+<a href="@Url.Action("Login", "Account")" class="btn btn-primary">Inloggen</a>

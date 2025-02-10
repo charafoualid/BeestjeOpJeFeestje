@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Database_Layer
 {
-    public class BeestjeOpJeFeestjeContext : IdentityDbContext<IdentityUser, IdentityRole, string>
+    public class BeestjeOpJeFeestjeContext : IdentityDbContext<ApplicationUser, IdentityRole, string>
     {
         public BeestjeOpJeFeestjeContext()
         {
