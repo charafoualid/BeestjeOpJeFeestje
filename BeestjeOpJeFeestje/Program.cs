@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Database_Layer;
 using Microsoft.AspNetCore.Identity;
 using Database_Layer.Models;
+using Database_Layer.Seeding;
 
 
 namespace BeestjeOpJeFeestje

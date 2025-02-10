@@ -41,6 +41,9 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
+                        <!-- Exclusief toegankelijk voor Admin -->
+                        @if (User.IsInRole("Admin")) 
+                        {
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="beheerDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 Beheer
@@ -50,6 +53,7 @@
                                 <li><a class="dropdown-item" asp-area="" asp-controller="Beestjes" asp-action="Index">Beestjes</a></li>
                             </ul>
                         </li>
+                        }
                     </ul>
                 </div>
                 <partial name="_LoginPartial" />

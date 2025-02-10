@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BeestjeOpJeFeestje.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class BeestjesController : Controller
     {
         private readonly BeestjeOpJeFeestjeContext _context;

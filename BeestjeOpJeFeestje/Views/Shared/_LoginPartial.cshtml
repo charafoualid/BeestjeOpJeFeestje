@@ -1,10 +1,27 @@
+
+
 <ul class="navbar-nav">
 
-    <li class="nav-item">
-        <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">Login</a>
-    </li>
+    @if (User.Identity.IsAuthenticated)
+    {
+        <li class="nav-item">
+            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                <button type="submit" class="nav-link btn btn-link text-dark">Uitloggen</button>
+            </form>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">Inloggen</a>
+        </li>
+    }
 
+    <!-- Exclusief toegankelijk voor Admin -->
+    @if (User.IsInRole("Admin"))
+    {
     <li class="nav-item">
-        <a class="nav-link text-dark" asp-controller="Account" asp-action="Register">Register</a>
+       <a class="nav-link text-dark" asp-controller="Account" asp-action="Register">Register</a>
     </li>
+    }
 </ul>
