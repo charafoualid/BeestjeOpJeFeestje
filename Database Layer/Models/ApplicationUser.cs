@@ -13,6 +13,6 @@ namespace Database_Layer.Models
         //Props die niet standaard in de IdentityUser inbegrepen waren
         public string Address { get; set; } 
         public string Name { get; set; }
-        public CustomerCardType CustomerCard { get; set; } = CustomerCardType.None; // Standaard heeft een klant geen kaart
+        public CustomerCardType CustomerCard { get; set; } = CustomerCardType.Geen; // Standaard heeft een klant geen kaart
     }
 }
