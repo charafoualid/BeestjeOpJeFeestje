@@ -1,4 +1,4 @@
-using Database_Layer.Models;
+using Database_Layer.Enums;
 using System.ComponentModel.DataAnnotations;
 
 namespace BeestjeOpJeFeestje.Models

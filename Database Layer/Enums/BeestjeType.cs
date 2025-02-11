@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Database_Layer.Models
+namespace Database_Layer.Enums
 {
     public enum BeestjeType
     {
