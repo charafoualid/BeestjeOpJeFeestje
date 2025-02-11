@@ -18,12 +18,26 @@ namespace Database_Layer
 
         }
 
+        // Tabellen
         public DbSet<Beestje> Beestjes { get; set; }
+        public DbSet<Booking> Bookings { get; set; }
+        public DbSet<BookingBeestje> BookingBeestjes { get; set; }
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
             BeestjeSeedData.Seed(modelBuilder);
+
+            modelBuilder.Entity<BookingBeestje>()
+                .HasOne(bb => bb.Booking)
+                .WithMany(b => b.BookingBeestjes)
+                .HasForeignKey(bb => bb.BookingId);
+
+            modelBuilder.Entity<BookingBeestje>()
+                .HasOne(bb => bb.Beestje)
+                .WithMany()
+                .HasForeignKey(bb => bb.BeestjeId);
         }
     }
 }
