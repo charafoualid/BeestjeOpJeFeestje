@@ -20,6 +20,7 @@ namespace BeestjeOpJeFeestje.Controllers
         }
 
         //GET: Read
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
             var beestjes = await _context.Beestjes
