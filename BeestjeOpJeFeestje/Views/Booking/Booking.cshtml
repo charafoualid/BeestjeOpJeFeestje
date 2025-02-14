@@ -1,0 +1,125 @@
+@model BookingViewModel
+
+@{
+    ViewData["Title"] = "Boekingsproces";
+}
+
+<div class="container mt-5">
+    <h2>Boekingsproces</h2>
+
+    <!-- Stap indicatoren -->
+    <div class="progress mt-3 mb-4">
+        <div class="progress-bar" role="progressbar" style="width: @(Model.Step == 1 ? "50%" : "100%");">
+            Stap @Model.Step van 2
+        </div>
+    </div>
+
+    <!-- Stap 1: Beestjes selecteren -->
+    @if (Model.Step == 1)
+    {
+        <h4>Stap 1: Kies je beestjes voor @Model.Date?.ToString("dd-MM-yyyy")</h4>
+
+        @if (!Model.BeschikbareBeestjes.Any())
+        {
+            <div class="alert alert-warning mt-3">Geen beestjes beschikbaar op deze datum.</div>
+        }
+        else
+        {
+            <form asp-action="Booking" asp-controller="Booking" method="get" id="bookingForm">
+                <input type="hidden" name="date" value="@Model.Date?.ToString("yyyy-MM-dd")" />
+                <input type="hidden" name="step" value="2" />
+
+                <div class="row">
+                    @foreach (var beestje in Model.BeschikbareBeestjes)
+                    {
+                        <div class="col-md-4 mb-4">
+                            <div class="card shadow-sm">
+                                <img src="@beestje.Afbeelding" class="card-img-top" alt="@beestje.Naam" style="height: 200px; object-fit: cover;">
+                                <div class="card-body">
+                                    <h5 class="card-title">@beestje.Naam</h5>
+                                    <p class="card-text">
+                                        <strong>Type:</strong> @beestje.Type <br>
+                                        <strong>Prijs:</strong> € @beestje.Prijs.ToString("0.00")
+                                    </p>
+                                    <input type="checkbox" name="selectedBeestjes" value="@beestje.Id" /> Selecteren
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <button type="submit" class="btn btn-primary mt-3">Ga door naar stap 2</button>
+            </form>
+        }
+    }
+
+    <!-- Stap 2: Gegevens invullen -->
+    @if (Model.Step == 2)
+    {
+        <h4>Stap 2: Vul je gegevens in</h4>
+
+        <form asp-action="Booking" asp-controller="Booking" method="post">
+            <input type="hidden" name="date" value="@Model.Date?.ToString("yyyy-MM-dd")" />
+
+            @foreach (var beestjeId in Model.SelectedBeestjes)
+            {
+                <input type="hidden" name="selectedBeestjes" value="@beestjeId" />
+            }
+
+            <div class="form-group mb-3">
+                <label asp-for="Name">Naam</label>
+                <input asp-for="Name" class="form-control" placeholder="Volledige naam" required />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Email">E-mail</label>
+                <input asp-for="Email" class="form-control" placeholder="example@example.nl" required />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="PhoneNumber">Telefoonnr</label>
+                <input asp-for="PhoneNumber" class="form-control" placeholder="0612345678" required />
+                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Address">Adres</label>
+                <input asp-for="Address" class="form-control" placeholder="Straatnaam 1, 1234 AB, Plaatsnaam" required />
+                <span asp-validation-for="Address" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Ga door naar stap 3</button>
+        </form>
+    }
+</div>
+
+
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+
+    <script>
+        // Wacht op de submitactie van het formulier
+        document.getElementById("bookingForm").onsubmit = function (e) {
+            // Verkrijg alle geselecteerde checkboxes
+            var checkboxes = document.getElementsByName("selectedBeestjes");
+            var checked = false;
+
+            // Controleer of er minstens één checkbox geselecteerd is
+            for (var i = 0; i < checkboxes.length; i++) {
+                if (checkboxes[i].checked) {
+                    checked = true;
+                    break;
+                }
+            }
+
+            // Als er geen checkbox geselecteerd is, voorkom het versturen van het formulier
+            if (!checked) {
+                e.preventDefault(); // Voorkom verzending van het formulier
+                alert("Je moet ten minste één beestje selecteren.");
+            }
+        };
+    </script>
+}
