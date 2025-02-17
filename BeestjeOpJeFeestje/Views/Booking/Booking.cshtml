@@ -4,13 +4,16 @@
     ViewData["Title"] = "Boekingsproces";
 }
 
+@await Html.PartialAsync("_BookingSummary", Model)
+
+
 <div class="container mt-5">
     <h2>Boekingsproces</h2>
 
     <!-- Stap indicatoren -->
     <div class="progress mt-3 mb-4">
-        <div class="progress-bar" role="progressbar" style="width: @(Model.Step == 1 ? "50%" : "100%");">
-            Stap @Model.Step van 2
+        <div class="progress-bar" role="progressbar" style="width: @(Model.Step == 1 ? "50%" : (Model.Step == 2 ? "100%" : "100%"));">
+            Stap @Model.Step van 3
         </div>
     </div>
 
@@ -58,8 +61,9 @@
     {
         <h4>Stap 2: Vul je gegevens in</h4>
 
-        <form asp-action="Booking" asp-controller="Booking" method="post">
+        <form asp-action="Booking" asp-controller="Booking" method="get">
             <input type="hidden" name="date" value="@Model.Date?.ToString("yyyy-MM-dd")" />
+            <input type="hidden" name="step" value="3" />
 
             @foreach (var beestjeId in Model.SelectedBeestjes)
             {
@@ -93,6 +97,47 @@
             <button type="submit" class="btn btn-primary">Ga door naar stap 3</button>
         </form>
     }
+
+    <!-- Stap 3: Overzicht -->
+    @if (Model.Step == 3)
+    {
+        <h4>Stap 3: Bevestiging</h4>
+
+        <h5>Geselecteerde Beestjes:</h5>
+        <div class="list-group mb-3">
+            @foreach (var beestje in Model.SelectedBeestjesDetails)
+            {
+                <div class="list-group-item">
+                    <strong>@beestje.Naam</strong> - € @beestje.Prijs.ToString("0.00")
+                </div>
+            }
+        </div>
+
+        <h5>Jouw Gegevens:</h5>
+        <ul class="list-group mb-3">
+            <li class="list-group-item"><strong>Naam:</strong> @Model.Name</li>
+            <li class="list-group-item"><strong>E-mail:</strong> @Model.Email</li>
+            <li class="list-group-item"><strong>Telefoonnummer:</strong> @Model.PhoneNumber</li>
+            <li class="list-group-item"><strong>Adres:</strong> @Model.Address</li>
+        </ul>
+
+        <h5>Totale Prijs:</h5>
+        <div class="alert alert-info">
+            <strong>Totale Prijs: € @Model.TotalPrice.ToString("0.00")</strong>
+        </div>
+
+        <form asp-action="ConfirmBooking" asp-controller="Booking" method="post">
+            <input type="hidden" name="date" value="@Model.Date?.ToString("yyyy-MM-dd")" />
+            <input type="hidden" name="step" value="3" />
+            @foreach (var beestjeId in Model.SelectedBeestjes)
+            {
+                <input type="hidden" name="selectedBeestjes" value="@beestjeId" />
+            }
+
+            <button type="submit" class="btn btn-success">Bevestig Boeking</button>
+        </form>
+    }
+
 </div>
 
 
@@ -121,5 +166,6 @@
                 alert("Je moet ten minste één beestje selecteren.");
             }
         };
+               
     </script>
 }
