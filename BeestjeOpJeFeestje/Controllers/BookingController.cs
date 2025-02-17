@@ -1,5 +1,7 @@
 using BeestjeOpJeFeestje.Models;
 using Database_Layer;
+using Database_Layer.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Pages.Manage;
@@ -9,10 +11,14 @@ namespace BeestjeOpJeFeestje.Controllers
 {
     public class BookingController : Controller
     {
+        private readonly UserManager<ApplicationUser> _userManager;
+        private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly BeestjeOpJeFeestjeContext _context;
 
-        public BookingController(BeestjeOpJeFeestjeContext context)
+        public BookingController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, BeestjeOpJeFeestjeContext context)
         {
+            _userManager = userManager;
+            _signInManager = signInManager;
             _context = context;
         }
 
@@ -79,6 +85,73 @@ namespace BeestjeOpJeFeestje.Controllers
             };
 
             return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ConfirmBooking(BookingViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                // Indien model niet geldig is, terug naar de vorige stap
+                //return View(model);
+            }
+
+            // Haal de huidige klant op (gebruikers die ingelogd zijn)
+            var user = await _userManager.FindByEmailAsync(model.Email);
+
+            if (user == null)
+            {
+                // Indien er geen gebruiker wordt gevonden, maak een nieuwe gebruiker aan
+                user = new ApplicationUser
+                {
+                    UserName = model.Email,
+                    Email = model.Email,
+                    PhoneNumber = model.PhoneNumber,
+                    Address = model.Address,
+                    Name = model.Name
+                };
+
+                // Maak de gebruiker aan in de database
+                var result = await _userManager.CreateAsync(user);
+                if (!result.Succeeded)
+                {
+                    foreach (var error in result.Errors)
+                    {
+                        ModelState.AddModelError("", error.Description);
+                    }
+                    //return View(model);
+                }
+
+                // Wijs de rol "Customer" toe aan de gebruiker
+                await _userManager.AddToRoleAsync(user, "Customer");
+            }
+
+            // Maak een nieuwe boeking aan en vul deze met de gegevens uit het viewmodel
+            var booking = new Booking
+            {
+                BookingDate = model.Date ?? DateTime.Now,
+                TotalPrice = model.TotalPrice,
+                CustomerId = user.Id  // Hier koppel je de klant aan de boeking
+            };
+
+            // Voeg de geselecteerde beestjes toe aan de boeking
+            foreach (var beestjeId in model.SelectedBeestjes)
+            {
+                var bookingBeestje = new BookingBeestje
+                {
+                    BeestjeId = beestjeId,
+                    Booking = booking
+                };
+                _context.BookingBeestjes.Add(bookingBeestje);
+            }
+
+            // Sla de boeking op in de database
+            _context.Bookings.Add(booking);
+            await _context.SaveChangesAsync();
+
+            // Maak een bevestiging voor de klant
+            return RedirectToAction("Index", "Home");
+
         }
 
 
