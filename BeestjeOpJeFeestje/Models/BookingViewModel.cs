@@ -8,7 +8,7 @@ namespace BeestjeOpJeFeestje.Models
         public int Step { get; set; } = 1;
 
         [Required]
-        public DateTime? Date { get; set; }
+        public DateTime Date { get; set; }
 
         public List<BeestjesViewModel> BeschikbareBeestjes { get; set; } = new List<BeestjesViewModel>();
 

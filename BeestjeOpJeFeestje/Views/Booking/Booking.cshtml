@@ -20,7 +20,7 @@
     <!-- Stap 1: Beestjes selecteren -->
     @if (Model.Step == 1)
     {
-        <h4>Stap 1: Kies je beestjes voor @Model.Date?.ToString("dd-MM-yyyy")</h4>
+        <h4>Stap 1: Kies je beestjes voor @Model.Date.ToString("dd-MM-yyyy")</h4>
 
         @if (!Model.BeschikbareBeestjes.Any())
         {
@@ -29,7 +29,7 @@
         else
         {
             <form asp-action="Booking" asp-controller="Booking" method="get" id="bookingForm">
-                <input type="hidden" name="date" value="@Model.Date?.ToString("yyyy-MM-dd")" />
+                <input type="hidden" name="date" value="@Model.Date.ToString("yyyy-MM-dd")" />
                 <input type="hidden" name="step" value="2" />
 
                 <div class="row">
@@ -62,7 +62,7 @@
         <h4>Stap 2: Vul je gegevens in</h4>
 
         <form asp-action="Booking" asp-controller="Booking" method="get">
-            <input type="hidden" name="date" value="@Model.Date?.ToString("yyyy-MM-dd")" />
+            <input type="hidden" name="date" value="@Model.Date.ToString("yyyy-MM-dd")" />
             <input type="hidden" name="step" value="3" />
 
             @foreach (var beestjeId in Model.SelectedBeestjes)
@@ -93,6 +93,11 @@
                 <input asp-for="Address" class="form-control" placeholder="Straatnaam 1, 1234 AB, Plaatsnaam" required />
                 <span asp-validation-for="Address" class="text-danger"></span>
             </div>
+
+            <input type="hidden" name="Name" value="@Model.Name" />
+            <input type="hidden" name="Email" value="@Model.Email" />
+            <input type="hidden" name="PhoneNumber" value="@Model.PhoneNumber" />
+            <input type="hidden" name="Address" value="@Model.Address" />
 
             <button type="submit" class="btn btn-primary">Ga door naar stap 3</button>
         </form>
@@ -126,9 +131,30 @@
             <strong>Totale Prijs: € @Model.TotalPrice.ToString("0.00")</strong>
         </div>
 
+        
+
+
         <form asp-action="ConfirmBooking" asp-controller="Booking" method="post">
-            <input type="hidden" name="date" value="@Model.Date?.ToString("yyyy-MM-dd")" />
+            <input type="hidden" name="date" value="@Model.Date.ToString("yyyy-MM-dd")" />
             <input type="hidden" name="step" value="3" />
+
+            <input type="hidden" name="Name" value="@Model.Name" />
+            <input type="hidden" name="Email" value="@Model.Email" />
+            <input type="hidden" name="PhoneNumber" value="@Model.PhoneNumber" />
+            <input type="hidden" name="Address" value="@Model.Address" />
+
+            
+
+            @foreach (var beestje in Model.SelectedBeestjesDetails)
+            {
+                <input type="hidden" name="SelectedBeestjesDetails[@Model.SelectedBeestjesDetails.IndexOf(beestje)].Id" value="@beestje.Id" />
+                <input type="hidden" name="SelectedBeestjesDetails[@Model.SelectedBeestjesDetails.IndexOf(beestje)].Naam" value="@beestje.Naam" />
+                <input type="hidden" name="SelectedBeestjesDetails[@Model.SelectedBeestjesDetails.IndexOf(beestje)].Type" value="@beestje.Type" />
+                <input type="hidden" name="SelectedBeestjesDetails[@Model.SelectedBeestjesDetails.IndexOf(beestje)].Prijs" value="@beestje.Prijs" />
+                <input type="hidden" name="SelectedBeestjesDetails[@Model.SelectedBeestjesDetails.IndexOf(beestje)].Afbeelding" value="@beestje.Afbeelding" />
+            }
+
+
             @foreach (var beestjeId in Model.SelectedBeestjes)
             {
                 <input type="hidden" name="selectedBeestjes" value="@beestjeId" />

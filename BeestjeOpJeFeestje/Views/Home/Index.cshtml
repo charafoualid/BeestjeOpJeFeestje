@@ -13,7 +13,7 @@
     <form asp-action="Booking" asp-controller="Booking" method="get">
         <div class="mb-3">
             <label asp-for="Date" class="form-label"></label>
-            <input asp-for="Date" class="form-control w-25" min="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+            <input asp-for="Date" type="date" class="form-control w-25" min="@DateTime.Now.ToString("yyyy-MM-dd")" required />
             <span asp-validation-for="Date" class="text-danger"></span>
         </div>
         <button type="submit" class="btn btn-primary">Boeken</button>

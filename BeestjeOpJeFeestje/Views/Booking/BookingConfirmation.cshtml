@@ -1,0 +1,15 @@
+@{
+    var generatedPassword = ViewBag.GeneratedPassword as string;
+}
+
+<h2 class="mt-5">Bevestiging van uw boeking</h2>
+
+@if (!string.IsNullOrEmpty(generatedPassword))
+{
+    <p><strong>Uw wachtwoord:</strong> <span style="font-weight:bold; color:greenyellow;">@generatedPassword</span></p>
+    <p>Gebruik dit wachtwoord om in te loggen en uw boekingen te beheren.</p>
+}
+
+<p>
+    <a href="@Url.Action("Account", "Login")" class="btn btn-primary">Inloggen</a>
+</p>

@@ -25,7 +25,6 @@ namespace BeestjeOpJeFeestje.Controllers
         [HttpGet]
         public async Task<IActionResult> Booking(DateTime date, int step = 1, List<int>? selectedBeestjes = null, string? name = null, string? email = null, string? phoneNumber = null, string? address = null)
         {
-            Console.WriteLine($"Name: {name}, Email: {email}, Phone: {phoneNumber}, Address: {address}");
 
             if (date < DateTime.Today)
             {
@@ -42,9 +41,16 @@ namespace BeestjeOpJeFeestje.Controllers
                 .Select(bb => bb.BeestjeId)
                 .ToListAsync();
 
-            // Filter beschikbare beestjes
+            // Haal alle boekingen voor de gekozen datum
+            var geboekteBeestjesOpDatum = await _context.Bookings
+                .Where(b => b.BookingDate == date)
+                .SelectMany(b => b.BookingBeestjes)
+                .Select(bb => bb.BeestjeId)
+                .ToListAsync();
+
+            // Filter beschikbare beestjes (die niet geboekt zijn voor de opgegeven datum)
             var beschikbareBeestjes = alleBeestjes
-                .Where(b => !geboekteBeestjeIds.Contains(b.Id))
+                .Where(b => !geboekteBeestjesOpDatum.Contains(b.Id))  // Alleen beestjes die niet geboekt zijn voor deze datum
                 .Select(b => new BeestjesViewModel
                 {
                     Id = b.Id,
@@ -54,6 +60,7 @@ namespace BeestjeOpJeFeestje.Controllers
                     Afbeelding = b.Afbeelding
                 })
                 .ToList();
+
 
             // Haal de details op van de geselecteerde beestjes
             var selectedBeestjesDetails = new List<BeestjesViewModel>();
@@ -68,7 +75,13 @@ namespace BeestjeOpJeFeestje.Controllers
                 totalPrice = selectedBeestjesDetails.Sum(b => b.Prijs);
             }
 
-            Console.WriteLine($"Name: {name}, Email: {email}, Phone: {phoneNumber}, Address: {address}");
+            // Pas dit toe bij stap 3
+            if (step == 3 && selectedBeestjes != null)
+            {
+                selectedBeestjesDetails = beschikbareBeestjes
+                    .Where(b => selectedBeestjes.Contains(b.Id))
+                    .ToList();
+            }
 
             var model = new BookingViewModel
             {
@@ -92,16 +105,50 @@ namespace BeestjeOpJeFeestje.Controllers
         {
             if (!ModelState.IsValid)
             {
-                // Indien model niet geldig is, terug naar de vorige stap
-                //return View(model);
+                foreach (var error in ModelState)
+                {
+                    foreach (var subError in error.Value.Errors)
+                    {
+                        Console.WriteLine($"Fout in {error.Key}: {subError.ErrorMessage}");
+                    }
+                }
+                return RedirectToAction("Booking", new { step = 2, date = model.Date });
             }
 
-            // Haal de huidige klant op (gebruikers die ingelogd zijn)
-            var user = await _userManager.FindByEmailAsync(model.Email);
+            if (model.SelectedBeestjes != null && model.SelectedBeestjes.Any())
+            {
+                model.SelectedBeestjesDetails = _context.Beestjes
+                    .Where(b => model.SelectedBeestjes.Contains(b.Id))
+                    .Select(b => new BeestjesViewModel
+                    {
+                        Id = b.Id,
+                        Naam = b.Naam,
+                        Type = b.Type,
+                        Prijs = b.Prijs,
+                        Afbeelding = b.Afbeelding
+                    })
+                    .ToList();
+            }
+
+            ApplicationUser? user = null;
+
+            if (!string.IsNullOrWhiteSpace(model.Email))
+            {
+                user = await _userManager.FindByEmailAsync(model.Email);
+            }
+
+            string generatedPassword = "";
 
             if (user == null)
             {
-                // Indien er geen gebruiker wordt gevonden, maak een nieuwe gebruiker aan
+                if (string.IsNullOrWhiteSpace(model.Email))
+                {
+                    ModelState.AddModelError("Email", "E-mail is verplicht voor een boeking.");
+                    return RedirectToAction("Booking", new { step = 2, date = model.Date });
+                }
+
+                generatedPassword = Guid.NewGuid().ToString().Substring(0, 8); //Simpel wachtwoord
+
                 user = new ApplicationUser
                 {
                     UserName = model.Email,
@@ -111,49 +158,84 @@ namespace BeestjeOpJeFeestje.Controllers
                     Name = model.Name
                 };
 
-                // Maak de gebruiker aan in de database
-                var result = await _userManager.CreateAsync(user);
+                var result = await _userManager.CreateAsync(user, generatedPassword);
                 if (!result.Succeeded)
                 {
                     foreach (var error in result.Errors)
                     {
                         ModelState.AddModelError("", error.Description);
                     }
-                    //return View(model);
+                    return RedirectToAction("Booking", new { step = 2, date = model.Date });
                 }
 
-                // Wijs de rol "Customer" toe aan de gebruiker
                 await _userManager.AddToRoleAsync(user, "Customer");
             }
 
-            // Maak een nieuwe boeking aan en vul deze met de gegevens uit het viewmodel
+            // Haal de geselecteerde beestjes op uit de database
+            var geselecteerdeBeestjes = _context.Beestjes
+                .Where(b => model.SelectedBeestjes.Contains(b.Id))
+                .Select(b => new BeestjesViewModel
+                {
+                    Id = b.Id,
+                    Naam = b.Naam,
+                    Type = b.Type,
+                    Prijs = b.Prijs,
+                    Afbeelding = b.Afbeelding
+                })
+                .ToList();
+
+            // Vul `SelectedBeestjesDetails` met de geconverteerde lijst
+            model.SelectedBeestjesDetails = geselecteerdeBeestjes;
+
+
+            if (!model.SelectedBeestjesDetails.Any())
+            {
+                ModelState.AddModelError("SelectedBeestjesDetails", "Je moet ten minste één beestje selecteren.");
+                return RedirectToAction("Booking", new { step = 2, date = model.Date });
+            }
+
             var booking = new Booking
             {
-                BookingDate = model.Date ?? DateTime.Now,
+                BookingDate = model.Date,
                 TotalPrice = model.TotalPrice,
-                CustomerId = user.Id  // Hier koppel je de klant aan de boeking
+                CustomerId = user.Id
             };
 
-            // Voeg de geselecteerde beestjes toe aan de boeking
-            foreach (var beestjeId in model.SelectedBeestjes)
+            foreach (var beestje in geselecteerdeBeestjes)
             {
                 var bookingBeestje = new BookingBeestje
                 {
-                    BeestjeId = beestjeId,
+                    BeestjeId = beestje.Id,
                     Booking = booking
                 };
                 _context.BookingBeestjes.Add(bookingBeestje);
             }
 
-            // Sla de boeking op in de database
             _context.Bookings.Add(booking);
             await _context.SaveChangesAsync();
 
-            // Maak een bevestiging voor de klant
-            return RedirectToAction("Index", "Home");
+            //ViewBag.GeneratedPassword = generatedPassword;
 
+            TempData["GeneratedPassword"] = generatedPassword;
+
+            return RedirectToAction("BookingConfirmation");
         }
 
+        [HttpGet]
+        public IActionResult BookingConfirmation()
+        {
+            var generatedPassword = TempData["GeneratedPassword"] as string;
+
+            if (string.IsNullOrEmpty(generatedPassword))
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
+            // We sturen het wachtwoord door naar de view
+            ViewBag.GeneratedPassword = generatedPassword;
+
+            return View();
+        }
 
     }
 }
