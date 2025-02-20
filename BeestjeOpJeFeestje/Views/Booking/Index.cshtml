@@ -1,5 +1,44 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+@model List<BookingViewModel>
+
 @{
+    ViewData["Title"] = "Mijn Boekingen";
+}
+
+<h2 class="mt-4">Mijn Boekingen</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-warning">
+        Je hebt nog geen boekingen gemaakt.
+    </div>
+}
+else
+{
+    <div class="list-group">
+        @foreach (var booking in Model)
+        {
+            <div class="list-group-item mb-5">
+                <h5>Boeking op @booking.Date.ToString("dd-MM-yyyy")</h5>
+                <p><strong>Totaalprijs:</strong> € @booking.TotalPrice.ToString("0.00")</p>
+
+                <h6>Geboekte Beestjes:</h6>
+                <ul>
+                    @foreach (var beestje in booking.SelectedBeestjesDetails)
+                    {
+                        <li>
+                            <img src="@beestje.Afbeelding" class="rounded-circle" alt="@beestje.Naam"
+                                 style="width: 40px; height: 40px; object-fit: cover;">
+                            @beestje.Naam - € @beestje.Prijs.ToString("0.00")
+                        </li>
+                    }
+                </ul>
+
+                <!-- Verwijderknop -->
+                <form asp-action="Delete" asp-controller="Booking" method="post" onsubmit="return confirm('Weet je zeker dat je deze boeking wilt verwijderen?');">
+                    <input type="hidden" name="id" value="@booking.Id" />
+                    <button type="submit" class="btn btn-danger btn-sm">Verwijderen</button>
+                </form>
+            </div>
+        }
+    </div>
 }

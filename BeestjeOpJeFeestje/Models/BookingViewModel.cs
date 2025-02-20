@@ -5,6 +5,8 @@ namespace BeestjeOpJeFeestje.Models
 {
     public class BookingViewModel
     {
+        public int Id { get; set; }
+
         public int Step { get; set; } = 1;
 
         [Required]

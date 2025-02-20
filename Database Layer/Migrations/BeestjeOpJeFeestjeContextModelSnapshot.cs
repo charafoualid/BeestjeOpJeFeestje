@@ -293,12 +293,17 @@ namespace Database_Layer.Migrations
                     b.Property<int>("BeestjeId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("BeestjeId1")
+                        .HasColumnType("int");
+
                     b.Property<int>("BookingId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
                     b.HasIndex("BeestjeId");
+
+                    b.HasIndex("BeestjeId1");
 
                     b.HasIndex("BookingId");
 
@@ -457,6 +462,10 @@ namespace Database_Layer.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Database_Layer.Models.Beestje", null)
+                        .WithMany("BookingBeestjes")
+                        .HasForeignKey("BeestjeId1");
+
                     b.HasOne("Database_Layer.Models.Booking", "Booking")
                         .WithMany("BookingBeestjes")
                         .HasForeignKey("BookingId")
@@ -517,6 +526,11 @@ namespace Database_Layer.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Database_Layer.Models.Beestje", b =>
+                {
+                    b.Navigation("BookingBeestjes");
                 });
 
             modelBuilder.Entity("Database_Layer.Models.Booking", b =>

@@ -22,7 +22,67 @@ namespace BeestjeOpJeFeestje.Controllers
             _context = context;
         }
 
-        // GET: Read
+        // GET: Read 
+        [HttpGet]
+        public async Task<IActionResult> Index()
+        {
+            // Haal de ingelogde gebruiker op
+            var user = await _userManager.GetUserAsync(User);
+
+            if (user == null)
+            {
+                return RedirectToAction("Login", "Account"); // Als de gebruiker niet is ingelogd, doorsturen naar login
+            }
+
+            // Haal alle boekingen van de ingelogde gebruiker op
+            var userBookings = await _context.Bookings
+                .Where(b => b.CustomerId == user.Id)
+                .Include(b => b.BookingBeestjes) 
+                .ThenInclude(bb => bb.Beestje)   
+                .ToListAsync();
+
+            // Vul model
+            var bookingList = userBookings.Select(b => new BookingViewModel
+            {
+                Id = b.Id,
+                Date = b.BookingDate,
+                TotalPrice = b.TotalPrice,
+                SelectedBeestjesDetails = b.BookingBeestjes.Select(bb => new BeestjesViewModel
+                {
+                    Id = bb.Beestje.Id,
+                    Naam = bb.Beestje.Naam,
+                    Type = bb.Beestje.Type,
+                    Prijs = bb.Beestje.Prijs,
+                    Afbeelding = bb.Beestje.Afbeelding
+                }).ToList()
+            }).ToList();
+
+            return View(bookingList);
+        }
+
+
+        // POST: Delete
+        [HttpPost]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return Unauthorized();
+
+            var booking = await _context.Bookings
+                .Include(b => b.BookingBeestjes)
+                .FirstOrDefaultAsync(b => b.Id == id && b.CustomerId == user.Id);
+
+            if (booking == null) return NotFound();
+
+            _context.BookingBeestjes.RemoveRange(booking.BookingBeestjes); // Eerst gekoppelde beestjes verwijderen
+            _context.Bookings.Remove(booking); // Dan de boeking zelf verwijderen
+
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction("Index");
+        }
+
+        // GET: Read 
         [HttpGet]
         public async Task<IActionResult> Booking(DateTime date, int step = 1, List<int>? selectedBeestjes = null, string? name = null, string? email = null, string? phoneNumber = null, string? address = null)
         {

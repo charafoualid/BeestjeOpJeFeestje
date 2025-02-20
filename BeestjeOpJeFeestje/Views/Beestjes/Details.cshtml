@@ -1,0 +1,32 @@
+@model BeestjeDetailsViewModel
+
+@{
+    ViewData["Title"] = "Boekingen";
+}
+
+@* <div class="container mt-5">
+    <h2>Boekingen voor @Model.Beestje.Naam</h2>
+    <p><strong>Type:</strong> @Model.Beestje.Type</p>
+    <p><strong>Prijs:</strong> € @Model.Beestje.Prijs.ToString("0.00")</p>
+ *@
+@*     <h4>Boekingen:</h4>
+
+    @if (!Model.Boekingen.Any())
+    { *@
+        <div class="alert alert-warning">Dit beestje komt in geen enkele boeking voor.</div>
+   @*  }
+    else
+    {
+        <div class="list-group">
+            @foreach (var booking in Model.Boekingen)
+            {
+                <div class="list-group-item">
+                    <h5>Boeking op @booking.BookingDate.ToString("dd-MM-yyyy")</h5>
+                    <p><strong>Totaalprijs:</strong> € @booking.TotalPrice.ToString("0.00")</p>
+                </div>
+            }
+        </div>
+    }
+
+    <a href="@Url.Action("Index", "Beestjes")" class="btn btn-secondary mt-3">Terug naar Beestjes</a>
+</div> *@

@@ -28,5 +28,7 @@ namespace Database_Layer.Models
 
         [MaxLength(255)]
         public string? Afbeelding { get; set; }
+
+        //public ICollection<BookingBeestje> BookingBeestjes { get; set; }
     }
 }

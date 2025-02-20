@@ -29,15 +29,20 @@ namespace Database_Layer
             base.OnModelCreating(modelBuilder);
             BeestjeSeedData.Seed(modelBuilder);
 
+            // Relatie tussen BookingBeestje en Booking
             modelBuilder.Entity<BookingBeestje>()
                 .HasOne(bb => bb.Booking)
                 .WithMany(b => b.BookingBeestjes)
-                .HasForeignKey(bb => bb.BookingId);
+                .HasForeignKey(bb => bb.BookingId)
+                .OnDelete(DeleteBehavior.Cascade);  // Zorg ervoor dat de boeking ook verwijderd wordt bij verwijderen van BookingBeestje
 
+            // Relatie tussen BookingBeestje en Beestje
             modelBuilder.Entity<BookingBeestje>()
                 .HasOne(bb => bb.Beestje)
-                .WithMany()
-                .HasForeignKey(bb => bb.BeestjeId);
+                .WithMany() // Beestje heeft geen inverse navigatie naar BookingBeestje
+                .HasForeignKey(bb => bb.BeestjeId)  // Gebruik BeestjeId expliciet
+                .OnDelete(DeleteBehavior.Cascade);  // Zorg ervoor dat Beestje niet verwijderd wordt door cascade, tenzij dat gewenst is
         }
+
     }
 }

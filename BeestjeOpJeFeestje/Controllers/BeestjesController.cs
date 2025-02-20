@@ -193,7 +193,24 @@ namespace BeestjeOpJeFeestje.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        // GET: Details
+        public async Task<IActionResult> Details(int id)
+        {
+            //var beestje = await _context.Beestjes
+            //    .Include(b => b.BookingBeestjes)    // Laad de tussenliggende entiteit
+            //    .ThenInclude(bb => bb.Booking)      // Laad de bijbehorende boeking
+            //    .FirstOrDefaultAsync(b => b.Id == id);
 
+            //if (beestje == null) return NotFound();
+
+            //var viewModel = new BeestjeDetailsViewModel
+            //{
+            //    Beestje = beestje,
+            //    Boekingen = beestje.BookingBeestjes.Select(bb => bb.Booking).ToList()
+            //};
+
+            return View();
+        }
 
     }
 }
