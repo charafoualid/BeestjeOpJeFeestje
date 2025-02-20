@@ -22,14 +22,28 @@ namespace BeestjeOpJeFeestje.Controllers
             _context = context;
         }
 
+        // GET: Read
         [HttpGet]
         public async Task<IActionResult> Booking(DateTime date, int step = 1, List<int>? selectedBeestjes = null, string? name = null, string? email = null, string? phoneNumber = null, string? address = null)
         {
-
+            // Check of de gekozen datum niet in het verleden is
             if (date < DateTime.Today)
             {
                 ModelState.AddModelError("Date", "Je kunt geen datum in het verleden kiezen.");
                 return View("Home", new BookingViewModel { Date = date });
+            }
+
+            // Check of een gebruiker al is ingelogd
+            var user = await _userManager.GetUserAsync(User);
+            bool isLoggedIn = user != null;
+
+            if (user != null)
+            {
+                // Vul automatisch de gebruikersgegevens in
+                name = user.Name;
+                email = user.Email;
+                phoneNumber = user.PhoneNumber;
+                address = user.Address;
             }
 
             // Alle beestjes ophalen
@@ -83,6 +97,7 @@ namespace BeestjeOpJeFeestje.Controllers
                     .ToList();
             }
 
+            // Vul de model voor de view
             var model = new BookingViewModel
             {
                 Step = step,
@@ -94,12 +109,14 @@ namespace BeestjeOpJeFeestje.Controllers
                 Name = name,             
                 Email = email,           
                 PhoneNumber = phoneNumber, 
-                Address = address        
+                Address = address,
+                IsUserLoggedIn = isLoggedIn
             };
 
             return View(model);
         }
 
+        //POST: Create
         [HttpPost]
         public async Task<IActionResult> ConfirmBooking(BookingViewModel model)
         {
@@ -130,7 +147,8 @@ namespace BeestjeOpJeFeestje.Controllers
                     .ToList();
             }
 
-            ApplicationUser? user = null;
+            // Haal ingelogde gebruiker op
+            var user = await _userManager.GetUserAsync(User);
 
             if (!string.IsNullOrWhiteSpace(model.Email))
             {
@@ -139,6 +157,7 @@ namespace BeestjeOpJeFeestje.Controllers
 
             string generatedPassword = "";
 
+            // Als de gebruiker niet bestaat, maak een account aan
             if (user == null)
             {
                 if (string.IsNullOrWhiteSpace(model.Email))
@@ -171,7 +190,7 @@ namespace BeestjeOpJeFeestje.Controllers
                 await _userManager.AddToRoleAsync(user, "Customer");
             }
 
-            // Haal de geselecteerde beestjes op uit de database
+            // ** Bereken opnieuw de totale prijs **
             var geselecteerdeBeestjes = _context.Beestjes
                 .Where(b => model.SelectedBeestjes.Contains(b.Id))
                 .Select(b => new BeestjesViewModel
@@ -184,9 +203,9 @@ namespace BeestjeOpJeFeestje.Controllers
                 })
                 .ToList();
 
-            // Vul `SelectedBeestjesDetails` met de geconverteerde lijst
             model.SelectedBeestjesDetails = geselecteerdeBeestjes;
 
+            decimal totalPrice = geselecteerdeBeestjes.Sum(b => b.Prijs); // Bereken de totale prijs
 
             if (!model.SelectedBeestjesDetails.Any())
             {
@@ -197,7 +216,7 @@ namespace BeestjeOpJeFeestje.Controllers
             var booking = new Booking
             {
                 BookingDate = model.Date,
-                TotalPrice = model.TotalPrice,
+                TotalPrice = totalPrice,  // Hier de berekende totale prijs opslaan
                 CustomerId = user.Id
             };
 
@@ -214,12 +233,11 @@ namespace BeestjeOpJeFeestje.Controllers
             _context.Bookings.Add(booking);
             await _context.SaveChangesAsync();
 
-            //ViewBag.GeneratedPassword = generatedPassword;
-
             TempData["GeneratedPassword"] = generatedPassword;
 
             return RedirectToAction("BookingConfirmation");
         }
+
 
         [HttpGet]
         public IActionResult BookingConfirmation()

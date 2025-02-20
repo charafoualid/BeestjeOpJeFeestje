@@ -70,6 +70,13 @@
                 <input type="hidden" name="selectedBeestjes" value="@beestjeId" />
             }
 
+            @if (Model.IsUserLoggedIn)
+            {
+                <div class="alert alert-info">
+                    <strong>Je bent ingelogd.</strong> Pas je gegevens niet aan, tenzij dit nodig is.
+                </div>
+            }
+
             <div class="form-group mb-3">
                 <label asp-for="Name">Naam</label>
                 <input asp-for="Name" class="form-control" placeholder="Volledige naam" required />

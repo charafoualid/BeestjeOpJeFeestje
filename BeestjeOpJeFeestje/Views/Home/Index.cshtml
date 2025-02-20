@@ -12,7 +12,7 @@
 <div class="mt-2">
     <form asp-action="Booking" asp-controller="Booking" method="get">
         <div class="mb-3">
-            <label asp-for="Date" class="form-label"></label>
+            <label asp-for="Date" class="form-label">Datum</label>
             <input asp-for="Date" type="date" class="form-control w-25" min="@DateTime.Now.ToString("yyyy-MM-dd")" required />
             <span asp-validation-for="Date" class="text-danger"></span>
         </div>

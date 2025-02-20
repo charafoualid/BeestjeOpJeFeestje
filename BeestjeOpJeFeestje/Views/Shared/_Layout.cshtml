@@ -41,6 +41,13 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
+                        <!-- Exclusief toegankelijk voor Admin en Customer -->
+                        @if (User.IsInRole("Customer") || User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Booking" asp-action="Index">Mijn boekingen</a>
+                            </li>
+                        }
                         <!-- Exclusief toegankelijk voor Admin -->
                         @if (User.IsInRole("Admin")) 
                         {

@@ -31,6 +31,8 @@ namespace BeestjeOpJeFeestje.Models
 
         public decimal TotalPrice { get; set; }
         public List<BeestjesViewModel> SelectedBeestjesDetails { get; set; }
+
+        public bool IsUserLoggedIn { get; set; } 
     }
 
 }
