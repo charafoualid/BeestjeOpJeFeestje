@@ -1,0 +1,91 @@
+using Database_Layer.Enums;
+using Database_Layer.Models;
+
+namespace Business_Layer
+{
+    public class BookingValidationService
+    {
+        public List<string> ValidateBooking(Booking booking)
+        {
+            var errors = new List<string>();
+
+            errors.AddRange(ValidateDangerousAndFarmAnimals(booking));
+            errors.AddRange(ValidatePenguinWeekend(booking));
+            errors.AddRange(ValidateDesertAnimalsWinter(booking));
+            errors.AddRange(ValidateSnowAnimalsSummer(booking));
+
+            return errors;
+        }
+
+        // Je mag geen beestje boeken met het type ‘Leeuw’ of ‘IJsbeer’ als je ook een beestje boekt van het type ‘Boerderijdier
+        private List<string> ValidateDangerousAndFarmAnimals(Booking booking)
+        {
+            var errors = new List<string>();
+
+            bool hasDangerousAnimal = booking.BookingBeestjes
+                .Where(bb => bb.Beestje != null) // Check of Beestje niet null is
+                .Any(bb => bb.Beestje.Naam == "Leeuw" || bb.Beestje.Naam == "IJsbeer");
+
+            bool hasFarmAnimal = booking.BookingBeestjes
+                .Where(bb => bb.Beestje != null) // Check of Beestje niet null is
+                .Any(bb => bb.Beestje.Type == BeestjeType.Boerderij);
+
+            if (hasDangerousAnimal && hasFarmAnimal)
+            {
+                errors.Add("Nom nom nom – Je kunt geen Leeuw of IJsbeer boeken samen met een Boerderijdier.");
+            }
+
+            return errors;
+        }
+
+
+        // Je mag geen beestje boeken met de naam ‘Pinguïn’ in het weekend
+        private List<string> ValidatePenguinWeekend(Booking booking)
+        {
+            var errors = new List<string>();
+
+            if (booking.BookingBeestjes
+                .Where(bb => bb.Beestje != null) 
+                .Any(bb => bb.Beestje.Naam == "Pinguïn") &&
+                (booking.BookingDate.DayOfWeek == DayOfWeek.Saturday || booking.BookingDate.DayOfWeek == DayOfWeek.Sunday))
+            {
+                errors.Add("Dieren in pak werken alleen doordeweeks – Pinguïns zijn niet beschikbaar in het weekend.");
+            }
+
+            return errors;
+        }
+
+        // Je mag geen beestje boeken van het type ‘Woestijn’ in oktober t/m februari
+        private List<string> ValidateDesertAnimalsWinter(Booking booking)
+        {
+            var errors = new List<string>();
+
+            if (booking.BookingBeestjes
+                .Where(bb => bb.Beestje != null) 
+                .Any(bb => bb.Beestje.Type == BeestjeType.Woestijn) &&
+                (booking.BookingDate.Month >= 10 || booking.BookingDate.Month <= 2))
+            {
+                errors.Add("Brrrr – Veel te koud voor Woestijn-dieren in de maanden oktober t/m februari.");
+            }
+
+            return errors;
+        }
+
+        // Je mag geen beestje boeken van het type ‘Sneeuw’ in juni t/m augustus
+        private List<string> ValidateSnowAnimalsSummer(Booking booking)
+        {
+            var errors = new List<string>();
+
+            if (booking.BookingBeestjes
+                .Where(bb => bb.Beestje != null) 
+                .Any(bb => bb.Beestje.Type == BeestjeType.Sneeuw) &&
+                (booking.BookingDate.Month >= 6 && booking.BookingDate.Month <= 8))
+            {
+                errors.Add("Some People Are Worth Melting For – Sneeuw-dieren zijn niet beschikbaar in juni t/m augustus.");
+            }
+
+            return errors;
+        }
+
+    }
+}

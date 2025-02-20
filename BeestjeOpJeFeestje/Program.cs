@@ -3,6 +3,7 @@ using Database_Layer;
 using Microsoft.AspNetCore.Identity;
 using Database_Layer.Models;
 using Database_Layer.Seeding;
+using Business_Layer;
 
 
 namespace BeestjeOpJeFeestje
@@ -39,6 +40,7 @@ namespace BeestjeOpJeFeestje
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+            //builder.Services.AddScoped<BookingValidationService>();
 
             var app = builder.Build();
 

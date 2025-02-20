@@ -1,4 +1,5 @@
 using BeestjeOpJeFeestje.Models;
+using Business_Layer;
 using Database_Layer;
 using Database_Layer.Models;
 using Microsoft.AspNetCore.Identity;
@@ -13,13 +14,15 @@ namespace BeestjeOpJeFeestje.Controllers
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
+        //private readonly BookingValidationService _bookingValidationService;
         private readonly BeestjeOpJeFeestjeContext _context;
 
-        public BookingController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, BeestjeOpJeFeestjeContext context)
+        public BookingController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, BeestjeOpJeFeestjeContext context /*BookingValidationService bookingValidationService*/)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _context = context;
+            //_bookingValidationService = bookingValidationService;
         }
 
         // GET: Read 
@@ -207,6 +210,8 @@ namespace BeestjeOpJeFeestje.Controllers
                     .ToList();
             }
 
+
+
             // Haal ingelogde gebruiker op
             var user = await _userManager.GetUserAsync(User);
 
@@ -279,6 +284,7 @@ namespace BeestjeOpJeFeestje.Controllers
                 TotalPrice = totalPrice,  // Hier de berekende totale prijs opslaan
                 CustomerId = user.Id
             };
+
 
             foreach (var beestje in geselecteerdeBeestjes)
             {
