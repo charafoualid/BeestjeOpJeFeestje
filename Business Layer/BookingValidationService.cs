@@ -22,6 +22,14 @@ namespace Business_Layer
         {
             var errors = new List<string>();
 
+            // Debug: Print alle beestjes in de boeking
+            Console.WriteLine("=== DEBUG: Inhoud van BookingBeestjes ===");
+            foreach (var bb in booking.BookingBeestjes)
+            {
+                Console.WriteLine($"Beestje: Naam={bb.Beestje?.Naam ?? "NULL"}, Type={bb.Beestje?.Type.ToString() ?? "NULL"}");
+            }
+            Console.WriteLine("=== EINDE DEBUG ===");
+
             bool hasDangerousAnimal = booking.BookingBeestjes
                 .Where(bb => bb.Beestje != null) // Check of Beestje niet null is
                 .Any(bb => bb.Beestje.Naam == "Leeuw" || bb.Beestje.Naam == "IJsbeer");

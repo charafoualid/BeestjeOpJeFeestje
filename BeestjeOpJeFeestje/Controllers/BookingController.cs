@@ -14,15 +14,15 @@ namespace BeestjeOpJeFeestje.Controllers
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
-        //private readonly BookingValidationService _bookingValidationService;
+        private readonly BookingValidationService _bookingValidationService;
         private readonly BeestjeOpJeFeestjeContext _context;
 
-        public BookingController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, BeestjeOpJeFeestjeContext context /*BookingValidationService bookingValidationService*/)
+        public BookingController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, BeestjeOpJeFeestjeContext context, BookingValidationService bookingValidationService)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _context = context;
-            //_bookingValidationService = bookingValidationService;
+            _bookingValidationService = bookingValidationService;
         }
 
         // GET: Read 
@@ -183,18 +183,8 @@ namespace BeestjeOpJeFeestje.Controllers
         [HttpPost]
         public async Task<IActionResult> ConfirmBooking(BookingViewModel model)
         {
-            if (!ModelState.IsValid)
-            {
-                foreach (var error in ModelState)
-                {
-                    foreach (var subError in error.Value.Errors)
-                    {
-                        Console.WriteLine($"Fout in {error.Key}: {subError.ErrorMessage}");
-                    }
-                }
-                return RedirectToAction("Booking", new { step = 2, date = model.Date });
-            }
 
+            // Maak de geselecteerde beestjes aan
             if (model.SelectedBeestjes != null && model.SelectedBeestjes.Any())
             {
                 model.SelectedBeestjesDetails = _context.Beestjes
@@ -210,8 +200,6 @@ namespace BeestjeOpJeFeestje.Controllers
                     .ToList();
             }
 
-
-
             // Haal ingelogde gebruiker op
             var user = await _userManager.GetUserAsync(User);
 
@@ -225,12 +213,6 @@ namespace BeestjeOpJeFeestje.Controllers
             // Als de gebruiker niet bestaat, maak een account aan
             if (user == null)
             {
-                if (string.IsNullOrWhiteSpace(model.Email))
-                {
-                    ModelState.AddModelError("Email", "E-mail is verplicht voor een boeking.");
-                    return RedirectToAction("Booking", new { step = 2, date = model.Date });
-                }
-
                 generatedPassword = Guid.NewGuid().ToString().Substring(0, 8); //Simpel wachtwoord
 
                 user = new ApplicationUser
@@ -243,6 +225,7 @@ namespace BeestjeOpJeFeestje.Controllers
                 };
 
                 var result = await _userManager.CreateAsync(user, generatedPassword);
+
                 if (!result.Succeeded)
                 {
                     foreach (var error in result.Errors)
@@ -255,7 +238,7 @@ namespace BeestjeOpJeFeestje.Controllers
                 await _userManager.AddToRoleAsync(user, "Customer");
             }
 
-            // ** Bereken opnieuw de totale prijs **
+            // Bereken de totale prijs (opnieuw)
             var geselecteerdeBeestjes = _context.Beestjes
                 .Where(b => model.SelectedBeestjes.Contains(b.Id))
                 .Select(b => new BeestjesViewModel
@@ -270,14 +253,9 @@ namespace BeestjeOpJeFeestje.Controllers
 
             model.SelectedBeestjesDetails = geselecteerdeBeestjes;
 
-            decimal totalPrice = geselecteerdeBeestjes.Sum(b => b.Prijs); // Bereken de totale prijs
+            decimal totalPrice = geselecteerdeBeestjes.Sum(b => b.Prijs); // Optelling totale prijs
 
-            if (!model.SelectedBeestjesDetails.Any())
-            {
-                ModelState.AddModelError("SelectedBeestjesDetails", "Je moet ten minste één beestje selecteren.");
-                return RedirectToAction("Booking", new { step = 2, date = model.Date });
-            }
-
+            // Maak boeking aan
             var booking = new Booking
             {
                 BookingDate = model.Date,
@@ -285,7 +263,7 @@ namespace BeestjeOpJeFeestje.Controllers
                 CustomerId = user.Id
             };
 
-
+            // Vul de veel-op-veel relatie BookingBeestje
             foreach (var beestje in geselecteerdeBeestjes)
             {
                 var bookingBeestje = new BookingBeestje
@@ -296,9 +274,25 @@ namespace BeestjeOpJeFeestje.Controllers
                 _context.BookingBeestjes.Add(bookingBeestje);
             }
 
+            // **Validatie aanroepen vóór de toevoeging van BookingBeestjes**
+            var validationErrors = _bookingValidationService.ValidateBooking(booking);
+            if (validationErrors.Any())
+            {
+                // Voeg validatiefouten toe aan ModelState
+                foreach (var error in validationErrors)
+                {
+                    ModelState.AddModelError("", error);
+                }
+
+                // Keer terug naar de vorige stap met foutmeldingen
+                return View("Booking", model);
+            }
+
+            // Sla de boeking op
             _context.Bookings.Add(booking);
             await _context.SaveChangesAsync();
 
+            // Sla het ww op en stuur 'm mee
             TempData["GeneratedPassword"] = generatedPassword;
 
             return RedirectToAction("BookingConfirmation");

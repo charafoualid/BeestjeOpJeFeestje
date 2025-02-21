@@ -124,7 +124,7 @@ namespace Database_Layer.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Beestjes");
+                    b.ToTable("Beestjes", (string)null);
 
                     b.HasData(
                         new
@@ -279,7 +279,7 @@ namespace Database_Layer.Migrations
 
                     b.HasIndex("CustomerId");
 
-                    b.ToTable("Bookings");
+                    b.ToTable("Bookings", (string)null);
                 });
 
             modelBuilder.Entity("Database_Layer.Models.BookingBeestje", b =>
@@ -307,7 +307,7 @@ namespace Database_Layer.Migrations
 
                     b.HasIndex("BookingId");
 
-                    b.ToTable("BookingBeestjes");
+                    b.ToTable("BookingBeestjes", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
