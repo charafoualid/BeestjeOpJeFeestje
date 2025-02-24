@@ -1,9 +1,10 @@
 using Database_Layer.Enums;
 using Database_Layer.Models;
+using Database_Layer.Interfaces;
 
 namespace Business_Layer
 {
-    public class BookingValidationService
+    public class BookingValidationService : IBookingValidationService
     {
         public List<string> ValidateBooking(Booking booking, ApplicationUser user)
         {
@@ -19,7 +20,7 @@ namespace Business_Layer
         }
 
         // Beperkingen mbt klantenkaarten reguleren
-        private List<string> ValidateCustomerCardBookingLimit(Booking booking, ApplicationUser user)
+        public List<string> ValidateCustomerCardBookingLimit(Booking booking, ApplicationUser user)
         {
             var errors = new List<string>();
 
@@ -52,7 +53,7 @@ namespace Business_Layer
         }
 
         // Je mag geen beestje boeken met het type ‘Leeuw’ of ‘IJsbeer’ als je ook een beestje boekt van het type ‘Boerderijdier
-        private List<string> ValidateDangerousAndFarmAnimals(Booking booking)
+        public List<string> ValidateDangerousAndFarmAnimals(Booking booking)
         {
             var errors = new List<string>();
 
@@ -82,7 +83,7 @@ namespace Business_Layer
 
 
         // Je mag geen beestje boeken met de naam ‘Pinguïn’ in het weekend
-        private List<string> ValidatePenguinWeekend(Booking booking)
+        public List<string> ValidatePenguinWeekend(Booking booking)
         {
             var errors = new List<string>();
 
@@ -98,7 +99,7 @@ namespace Business_Layer
         }
 
         // Je mag geen beestje boeken van het type ‘Woestijn’ in oktober t/m februari
-        private List<string> ValidateDesertAnimalsWinter(Booking booking)
+        public List<string> ValidateDesertAnimalsWinter(Booking booking)
         {
             var errors = new List<string>();
 
@@ -114,7 +115,7 @@ namespace Business_Layer
         }
 
         // Je mag geen beestje boeken van het type ‘Sneeuw’ in juni t/m augustus
-        private List<string> ValidateSnowAnimalsSummer(Booking booking)
+        public List<string> ValidateSnowAnimalsSummer(Booking booking)
         {
             var errors = new List<string>();
 
