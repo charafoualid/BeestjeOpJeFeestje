@@ -15,14 +15,17 @@ namespace BeestjeOpJeFeestje.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly BookingValidationService _bookingValidationService;
+        private readonly DiscountService _discountService;
         private readonly BeestjeOpJeFeestjeContext _context;
 
-        public BookingController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, BeestjeOpJeFeestjeContext context, BookingValidationService bookingValidationService)
+        public BookingController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, BeestjeOpJeFeestjeContext context,
+            BookingValidationService bookingValidationService, DiscountService discountService)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _context = context;
             _bookingValidationService = bookingValidationService;
+            _discountService = discountService;
         }
 
         // GET: Read 
@@ -152,12 +155,30 @@ namespace BeestjeOpJeFeestje.Controllers
                 totalPrice = selectedBeestjesDetails.Sum(b => b.Prijs);
             }
 
-            // Pas dit toe bij stap 3
+            // Pas kortingen toe
+            decimal discountPercentage = 0;
+            List<string> discountDescriptions = new List<string>();
+
             if (step == 3 && selectedBeestjes != null)
             {
                 selectedBeestjesDetails = beschikbareBeestjes
                     .Where(b => selectedBeestjes.Contains(b.Id))
                     .ToList();
+
+                // Maak een tijdelijke boeking aan voor de korting berekening
+                var fakeBooking = new Booking
+                {
+                    BookingDate = date,
+                    BookingBeestjes = selectedBeestjesDetails
+                        .Select(b => new BookingBeestje { Beestje = new Beestje { Naam = b.Naam, Type = b.Type, Prijs = b.Prijs } })
+                        .ToList()
+                };
+
+                // Bereken korting
+                var discountService = new DiscountService();
+                (discountPercentage, discountDescriptions) = discountService.CalculateDiscount(fakeBooking, user);
+
+                totalPrice *= (1 - discountPercentage); // Pas korting toe
             }
 
             // Vul de model voor de view
@@ -168,15 +189,18 @@ namespace BeestjeOpJeFeestje.Controllers
                 BeschikbareBeestjes = beschikbareBeestjes,
                 SelectedBeestjes = selectedBeestjes ?? new List<int>(),
                 SelectedBeestjesDetails = selectedBeestjesDetails,
-                TotalPrice = totalPrice, 
-                Name = name,             
-                Email = email,           
-                PhoneNumber = phoneNumber, 
+                TotalPrice = totalPrice,
+                Name = name,
+                Email = email,
+                PhoneNumber = phoneNumber,
                 Address = address,
-                IsUserLoggedIn = isLoggedIn
+                IsUserLoggedIn = isLoggedIn,
+                DiscountPercentage = discountPercentage, 
+                DiscountDescriptions = discountDescriptions
             };
 
             return View(model);
+
         }
 
         //POST: Create
@@ -275,8 +299,9 @@ namespace BeestjeOpJeFeestje.Controllers
                 _context.BookingBeestjes.Add(bookingBeestje);
             }
 
-            // **Validatie aanroepen vóór de toevoeging van BookingBeestjes**
+            // Validatieregels
             var validationErrors = _bookingValidationService.ValidateBooking(booking, user);
+
             if (validationErrors.Any())
             {
                 // Voeg validatiefouten toe aan ModelState
@@ -288,6 +313,8 @@ namespace BeestjeOpJeFeestje.Controllers
                 // Keer terug naar de vorige stap met foutmeldingen
                 return View("Booking", model);
             }
+
+            
 
             // Sla de boeking op
             _context.Bookings.Add(booking);

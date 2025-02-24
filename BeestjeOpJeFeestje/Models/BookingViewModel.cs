@@ -31,10 +31,15 @@ namespace BeestjeOpJeFeestje.Models
         [Required(ErrorMessage = "Adres is verplicht.")]
         public string? Address { get; set; }
 
+        // 
         public decimal TotalPrice { get; set; }
         public List<BeestjesViewModel> SelectedBeestjesDetails { get; set; }
 
-        public bool IsUserLoggedIn { get; set; } 
+        public bool IsUserLoggedIn { get; set; }
+
+        public decimal DiscountPercentage { get; set; }
+
+        public List<string> DiscountDescriptions { get; set; } = new List<string>();
     }
 
 }

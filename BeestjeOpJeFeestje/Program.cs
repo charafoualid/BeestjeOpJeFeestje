@@ -41,6 +41,7 @@ namespace BeestjeOpJeFeestje
             // Add services to the container.
             builder.Services.AddControllersWithViews();
             builder.Services.AddScoped<BookingValidationService>();
+            builder.Services.AddScoped<DiscountService>();
 
             var app = builder.Build();
 

@@ -138,8 +138,20 @@
             <strong>Totale Prijs: € @Model.TotalPrice.ToString("0.00")</strong>
         </div>
 
-        
+        @if (Model.DiscountPercentage > 0)
+        {
+            <div class="alert alert-success">
+                <strong>Je hebt een korting van @((Model.DiscountPercentage * 100).ToString("0"))% ontvangen!</strong>
+            </div>
 
+            <h5>Beschrijving van de kortingen:</h5>
+            <ul class="list-group">
+                @foreach (var description in Model.DiscountDescriptions)
+                {
+                    <li class="list-group-item">@description</li>
+                }
+            </ul>
+        }
 
         <form asp-action="ConfirmBooking" asp-controller="Booking" method="post">
             <input type="hidden" name="date" value="@Model.Date.ToString("yyyy-MM-dd")" />
@@ -180,7 +192,7 @@
             }
 
 
-            <button type="submit" class="btn btn-success">Bevestig Boeking</button>
+            <button type="submit" class="btn btn-success mt-3">Bevestig Boeking</button>
         </form>
     }
 
