@@ -42,5 +42,28 @@ namespace Tests
             // Assert
             Assert.AreEqual(0, errors.Count, "Gold card users have no amount limitations");
         }
+
+        [TestMethod]
+        public void ValidateCustomerCardBookingLimit_SilverCard_Fails()
+        {
+            // Arrange
+            _mockUser.SetupGet(u => u.CustomerCard).Returns(CustomerCardType.Zilver); // SetupGet wegens de overerving van IdentityUser die geen overriding toelaat, desondanks gebruik van virtual
+
+            _mockBooking.SetupGet(b => b.BookingBeestjes).Returns(new List<BookingBeestje> // SetupGet wegens de overerving van IdentityUser die geen overriding toelaat, desondanks gebruik van virtual
+            {
+                new BookingBeestje { Beestje = new Beestje { Type = BeestjeType.Jungle } },
+                new BookingBeestje { Beestje = new Beestje { Type = BeestjeType.Boerderij } },
+                new BookingBeestje { Beestje = new Beestje { Type = BeestjeType.Sneeuw } },
+                new BookingBeestje { Beestje = new Beestje { Type = BeestjeType.Woestijn } },
+                new BookingBeestje { Beestje = new Beestje { Type = BeestjeType.Jungle } },
+                new BookingBeestje { Beestje = new Beestje { Type = BeestjeType.Sneeuw } }
+            });
+
+            // Act
+            var errors = _bookingValidationService.ValidateCustomerCardBookingLimit(_mockBooking.Object, _mockUser.Object);
+
+            // Assert
+            Assert.AreEqual(1, errors.Count, "Silver card users have a max of 4 animals");
+        }
     }
 }
