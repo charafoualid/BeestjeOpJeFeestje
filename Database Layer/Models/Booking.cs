@@ -25,6 +25,6 @@ namespace Database_Layer.Models
         [Column(TypeName = "decimal(10,2)")]
         public decimal TotalPrice { get; set; }  // Berekende prijs (incl. korting)
 
-        public ICollection<BookingBeestje> BookingBeestjes { get; set; }  // Veel-op-veel relatie
+        public virtual ICollection<BookingBeestje> BookingBeestjes { get; set; }  // Veel-op-veel relatie
     }
 }
