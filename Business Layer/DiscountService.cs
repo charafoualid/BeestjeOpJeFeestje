@@ -1,5 +1,6 @@
 using Database_Layer.Enums;
 using Database_Layer.Models;
+using Database_Layer.Interfaces;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System;
 using System.Collections.Generic;
@@ -9,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace Business_Layer
 {
-    public class DiscountService
+    public class DiscountService : IDiscountService
     {
         private const decimal MAX_DISCOUNT = 0.60m;
 
@@ -51,7 +52,7 @@ namespace Business_Layer
         }
 
         // 10% korting bij min 3 dieren van hetzelfde type
-        private decimal ApplySameTypeDiscount(Booking booking)
+        public decimal ApplySameTypeDiscount(Booking booking)
         {
             bool hasThreeOfSameType = booking.BookingBeestjes
                 .Where(bb => bb.Beestje != null)
@@ -67,7 +68,7 @@ namespace Business_Layer
         }
 
         // 1 op 6 kans op 50% korting bij een 'Eend'
-        private decimal ApplyDuckDiscount(Booking booking)
+        public decimal ApplyDuckDiscount(Booking booking)
         {
             bool hasDuck = booking.BookingBeestjes.Any(bb => bb.Beestje != null && bb.Beestje.Naam == "Eend");
             if (hasDuck && new Random().Next(1, 7) == 1)
@@ -79,7 +80,7 @@ namespace Business_Layer
         }
 
         // 15% korting op maandag of dinsdag
-        private decimal ApplyWeekdayDiscount(Booking booking)
+        public decimal ApplyWeekdayDiscount(Booking booking)
         {
             if (booking.BookingDate.DayOfWeek == DayOfWeek.Monday || booking.BookingDate.DayOfWeek == DayOfWeek.Tuesday)
             {
@@ -89,7 +90,7 @@ namespace Business_Layer
         }
 
         // 2% extra korting per unieke letter in een beestje-naam (A = 2%, B = 2%, C = 2%, etc.)
-        private decimal ApplyNameLetterDiscount(Booking booking)
+        public decimal ApplyNameLetterDiscount(Booking booking)
         {
             var allNames = string.Concat(booking.BookingBeestjes
                 .Where(bb => bb.Beestje != null)
@@ -100,7 +101,7 @@ namespace Business_Layer
         }
 
         // 10% korting voor klanten met een klantenkaart
-        private decimal ApplyCustomerCardDiscount(ApplicationUser? user)
+        public decimal ApplyCustomerCardDiscount(ApplicationUser? user)
         {
             if (user != null && user.CustomerCard != CustomerCardType.Geen)
             {
