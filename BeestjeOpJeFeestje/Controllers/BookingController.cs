@@ -269,6 +269,7 @@ namespace BeestjeOpJeFeestje.Controllers
                 var bookingBeestje = new BookingBeestje
                 {
                     BeestjeId = beestje.Id,
+                    Beestje = _context.Beestjes.FirstOrDefault(b => b.Id == beestje.Id), // Handmatig koppelen
                     Booking = booking
                 };
                 _context.BookingBeestjes.Add(bookingBeestje);
