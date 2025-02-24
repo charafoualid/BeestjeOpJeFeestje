@@ -276,7 +276,7 @@ namespace BeestjeOpJeFeestje.Controllers
             }
 
             // **Validatie aanroepen vóór de toevoeging van BookingBeestjes**
-            var validationErrors = _bookingValidationService.ValidateBooking(booking);
+            var validationErrors = _bookingValidationService.ValidateBooking(booking, user);
             if (validationErrors.Any())
             {
                 // Voeg validatiefouten toe aan ModelState

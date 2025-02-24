@@ -5,7 +5,7 @@ namespace Business_Layer
 {
     public class BookingValidationService
     {
-        public List<string> ValidateBooking(Booking booking)
+        public List<string> ValidateBooking(Booking booking, ApplicationUser user)
         {
             var errors = new List<string>();
 
@@ -13,6 +13,40 @@ namespace Business_Layer
             errors.AddRange(ValidatePenguinWeekend(booking));
             errors.AddRange(ValidateDesertAnimalsWinter(booking));
             errors.AddRange(ValidateSnowAnimalsSummer(booking));
+            errors.AddRange(ValidateCustomerCardBookingLimit(booking, user));
+
+            return errors;
+        }
+
+        // Beperkingen mbt klantenkaarten reguleren
+        private List<string> ValidateCustomerCardBookingLimit(Booking booking, ApplicationUser user)
+        {
+            var errors = new List<string>();
+
+            int maxAnimalsAllowed = user?.CustomerCard switch
+            {
+                CustomerCardType.Geen => 3,
+                CustomerCardType.Zilver => 4,
+                CustomerCardType.Goud => int.MaxValue, // Oneindig aantal
+                CustomerCardType.Platinum => int.MaxValue, // Oneindig aantal + VIP toegestaan
+                _ => 3 // Standaard geen kaart = 3 dieren max
+            };
+
+            int selectedAnimals = booking.BookingBeestjes.Count;
+
+            if (selectedAnimals > maxAnimalsAllowed)
+            {
+                errors.Add($"Je mag maximaal {maxAnimalsAllowed} dieren boeken met jouw klantenkaart.");
+            }
+
+            if (user?.CustomerCard != CustomerCardType.Platinum)
+            {
+                bool hasVipAnimal = booking.BookingBeestjes.Any(bb => bb.Beestje != null && bb.Beestje.Type == BeestjeType.VIP);
+                if (hasVipAnimal)
+                {
+                    errors.Add("Alleen klanten met een Platina klantenkaart mogen VIP-dieren boeken.");
+                }
+            }
 
             return errors;
         }
