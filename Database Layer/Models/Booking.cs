@@ -19,7 +19,7 @@ namespace Database_Layer.Models
         public ApplicationUser Customer { get; set; }
 
         [Required]
-        public DateTime BookingDate { get; set; }  // De dag van het feestje
+        public virtual DateTime BookingDate { get; set; }  // De dag van het feestje
 
         [Required]
         [Column(TypeName = "decimal(10,2)")]
